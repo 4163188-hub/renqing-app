@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -18,13 +20,14 @@ class DatabaseHelper {
 
   Future<Database> _initDatabase() async {
     final path = _inMemory
-        ? ':memory:'
+        ? join(await getDatabasesPath(), 'renqing_test_${Random().nextInt(999999)}.db')
         : join(await getDatabasesPath(), _databaseName);
 
     return await openDatabase(
       path,
       version: _databaseVersion,
       onCreate: _onCreate,
+      singleInstance: !_inMemory,
     );
   }
 
