@@ -3,11 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:renqing_app/models/gift.dart';
 import 'package:renqing_app/repositories/database_helper.dart';
-import 'package:renqing_app/repositories/gift_repository.dart';
 import 'package:renqing_app/providers/database_provider.dart';
 import 'package:renqing_app/providers/repository_provider.dart';
-import 'package:renqing_app/providers/gift_provider.dart';
-import 'package:renqing_app/providers/statistics_provider.dart';
 
 void main() {
   setUpAll(() {

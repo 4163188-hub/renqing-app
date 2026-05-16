@@ -18,25 +18,28 @@ class AppTheme {
         scrolledUnderElevation: 0.5,
       ),
       cardTheme: CardThemeData(
-        elevation: 0.5,
-        shadowColor: Colors.black.withValues(alpha: 0.04),
+        elevation: 0,
+        shadowColor: Colors.black.withValues(alpha: 0.06),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         margin: const EdgeInsets.symmetric(
           horizontal: _baseSpacing,
-          vertical: 6,
+          vertical: 5,
         ),
+        surfaceTintColor: Colors.transparent,
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        elevation: 1,
-        shape: CircleBorder(),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        elevation: 2,
+        shape: const CircleBorder(),
+        backgroundColor: const Color(0xFF007AFF),
+        foregroundColor: Colors.white,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.grey.shade100,
+        fillColor: const Color(0xFFF2F2F7),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         contentPadding: const EdgeInsets.symmetric(
@@ -45,8 +48,10 @@ class AppTheme {
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        elevation: 0.5,
+        elevation: 0,
         type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: TextStyle(fontSize: 11),
+        unselectedLabelStyle: TextStyle(fontSize: 11),
       ),
     );
   }

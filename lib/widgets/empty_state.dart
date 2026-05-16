@@ -22,16 +22,20 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
+            Icon(icon, size: 48, color: Colors.grey.shade300),
+            const SizedBox(height: 20),
             Text(
               message,
-              style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
+              style: TextStyle(
+                fontSize: 15,
+                color: Colors.grey.shade400,
+                height: 1.4,
+              ),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              FilledButton.icon(
+              const SizedBox(height: 24),
+              FilledButton.tonalIcon(
                 onPressed: onAction,
                 icon: const Icon(Icons.add, size: 18),
                 label: Text(actionLabel!),
