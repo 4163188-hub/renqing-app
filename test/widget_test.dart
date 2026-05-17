@@ -7,6 +7,6 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: RenqingApp()),
     );
-    expect(find.text('人情往来'), findsWidgets);
+    expect(find.text('礼尚往来'), findsWidgets);
   });
 }

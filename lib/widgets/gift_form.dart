@@ -10,7 +10,7 @@ class GiftForm extends StatefulWidget {
   final DateTime? initialDate;
   final String? initialNote;
   final List<String> occasions;
-  final void Function(String name, double amount, GiftDirection direction,
+  final Future<void> Function(String name, double amount, GiftDirection direction,
       String occasion, DateTime date, String? note)? onSave;
 
   const GiftForm({
@@ -39,6 +39,7 @@ class _GiftFormState extends State<GiftForm> {
   late DateTime _date;
   bool _useCustomOccasion = false;
   late final TextEditingController _customOccasionController;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -68,43 +69,50 @@ class _GiftFormState extends State<GiftForm> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppTheme.spaceMd),
         children: [
+          // ── Direction toggle ──────────────────────
           Row(
             children: [
               Expanded(
                 child: _DirectionButton(
-                  label: '送出',
+                  label: '随礼',
                   selected: _direction == GiftDirection.sent,
                   color: AppTheme.sentColor,
                   onTap: () => setState(() => _direction = GiftDirection.sent),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppTheme.spaceMd),
               Expanded(
                 child: _DirectionButton(
-                  label: '收到',
+                  label: '敬收',
                   selected: _direction == GiftDirection.received,
                   color: AppTheme.receivedColor,
-                  onTap: () => setState(() => _direction = GiftDirection.received),
+                  onTap: () =>
+                      setState(() => _direction = GiftDirection.received),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppTheme.spaceLg),
 
+          // ── Name ──────────────────────────────────
           TextFormField(
             controller: _nameController,
+            textInputAction: TextInputAction.next,
             decoration: const InputDecoration(
               labelText: '姓名',
               hintText: '对方姓名',
             ),
-            validator: (v) => (v == null || v.trim().isEmpty) ? '请输入姓名' : null,
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? '请输入姓名' : null,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceMd),
 
+          // ── Amount ────────────────────────────────
           TextFormField(
             controller: _amountController,
+            textInputAction: TextInputAction.next,
             decoration: const InputDecoration(
               labelText: '金额',
               hintText: '0.00',
@@ -118,11 +126,13 @@ class _GiftFormState extends State<GiftForm> {
               return null;
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceMd),
 
+          // ── Occasion ──────────────────────────────
           _useCustomOccasion
               ? TextFormField(
                   controller: _customOccasionController,
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: '自定义事由',
                     hintText: '输入事由',
@@ -151,26 +161,20 @@ class _GiftFormState extends State<GiftForm> {
                   },
                   validator: (v) => v == null ? '请选择事由' : null,
                 ),
-          const SizedBox(height: 8),
-          if (!_useCustomOccasion)
-            TextButton(
-              onPressed: () => setState(() => _useCustomOccasion = true),
-              child: const Text('使用自定义事由'),
-            )
-          else
-            TextButton(
-              onPressed: () => setState(() => _useCustomOccasion = false),
-              child: const Text('选择预设事由'),
+          const SizedBox(height: AppTheme.spaceXs),
+          TextButton(
+            onPressed: () =>
+                setState(() => _useCustomOccasion = !_useCustomOccasion),
+            child: Text(
+              _useCustomOccasion ? '选择预设事由' : '使用自定义事由',
+              style: const TextStyle(fontSize: 14),
             ),
-          const SizedBox(height: 16),
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
 
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('日期'),
-            subtitle: Text(
-              '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
-            ),
-            trailing: const Icon(Icons.calendar_today, size: 20),
+          // ── Date ──────────────────────────────────
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
             onTap: () async {
               final picked = await showDatePicker(
                 context: context,
@@ -180,24 +184,62 @@ class _GiftFormState extends State<GiftForm> {
               );
               if (picked != null) setState(() => _date = picked);
             },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.spaceMd,
+                vertical: 14,
+              ),
+              decoration: BoxDecoration(
+                color: AppTheme.background,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.calendar_today,
+                      size: 20, color: AppTheme.textSecondary),
+                  const SizedBox(width: AppTheme.spaceSm),
+                  const Text('日期',
+                      style: TextStyle(
+                          fontSize: 15, color: AppTheme.textSecondary)),
+                  const Spacer(),
+                  Text(
+                    '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
+                    style: const TextStyle(
+                        fontSize: 15, color: AppTheme.textPrimary),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppTheme.spaceMd),
 
+          // ── Note ──────────────────────────────────
           TextFormField(
             controller: _noteController,
+            textInputAction: TextInputAction.done,
             decoration: const InputDecoration(
               labelText: '备注',
               hintText: '可选',
             ),
             maxLines: 2,
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppTheme.spaceXl),
 
+          // ── Submit ────────────────────────────────
           FilledButton(
-            onPressed: _submit,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('保存', style: TextStyle(fontSize: 16)),
+            onPressed: _isSubmitting ? null : _submit,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text('保存', style: TextStyle(fontSize: 16)),
             ),
           ),
         ],
@@ -205,17 +247,25 @@ class _GiftFormState extends State<GiftForm> {
     );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSubmitting = true);
 
     final name = _nameController.text.trim();
     final amount = double.parse(_amountController.text.trim());
     final occasion = _useCustomOccasion
         ? _customOccasionController.text.trim()
         : _occasion!;
+    final note = _noteController.text.trim().isEmpty
+        ? null
+        : _noteController.text.trim();
 
-    widget.onSave?.call(name, amount, _direction, occasion, _date,
-        _noteController.text.trim().isEmpty ? null : _noteController.text.trim());
+    try {
+      await widget.onSave?.call(name, amount, _direction, occasion, _date, note);
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 }
 
@@ -237,10 +287,14 @@ class _DirectionButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
         foregroundColor: selected ? Colors.white : color,
         backgroundColor: selected ? color : null,
         side: BorderSide(color: color),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
       child: Text(label),
     );

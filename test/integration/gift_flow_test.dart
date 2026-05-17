@@ -69,10 +69,11 @@ void main() {
     final byPerson = await repo.getTotalsByPerson();
     expect(byPerson.length, 2);
 
-    final byOccasion = await repo.getTotalsByOccasion();
-    expect(byOccasion.length, 2);
-    final occasions = byOccasion.map((o) => o['occasion'] as String).toList();
-    expect(occasions, containsAll(['婚礼', '生日']));
+    final occasionSplit = await repo.getTotalsByOccasionSplit();
+    final sentOccasions = occasionSplit['sent']!.keys.toList();
+    final receivedOccasions = occasionSplit['received']!.keys.toList();
+    expect(sentOccasions.length + receivedOccasions.length, 3);
+    expect([...sentOccasions, ...receivedOccasions], containsAll(['婚礼', '生日']));
 
     container.dispose();
   });

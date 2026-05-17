@@ -24,8 +24,8 @@ void main() {
     final csv = ExportService.toCsv(gifts);
 
     expect(csv, contains('姓名,金额,方向,事由,日期,备注'));
-    expect(csv, contains('张三,500.0,送出,婚礼,2026-05-10,红包'));
-    expect(csv, contains('李四,300.0,收到,生日,2026-03-01,'));
+    expect(csv, contains('张三,500.0,随礼,婚礼,2026-05-10,红包'));
+    expect(csv, contains('李四,300.0,敬收,生日,2026-03-01,'));
   });
 
   test('exportToJson should return valid JSON string', () async {

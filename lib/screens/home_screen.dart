@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:renqing_app/constants/app_theme.dart';
 import 'package:renqing_app/models/gift.dart';
 import 'package:renqing_app/providers/gift_provider.dart';
 import 'package:renqing_app/providers/statistics_provider.dart';
@@ -38,35 +39,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final giftListAsync = ref.watch(giftListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('人情往来')),
+      appBar: AppBar(title: const Text('礼尚往来')),
       body: Column(
         children: [
           FilterBar(
             selected: filter,
-            onChanged: (d) => ref.read(giftFilterProvider.notifier).state = d,
+            onChanged: (d) =>
+                ref.read(giftFilterProvider.notifier).state = d,
           ),
           SearchInput(
             controller: _searchController,
-            onChanged: (s) => ref.read(giftSearchProvider.notifier).state = s,
+            onChanged: (s) =>
+                ref.read(giftSearchProvider.notifier).state = s,
           ),
           Expanded(
             child: giftListAsync.when(
               data: (gifts) {
                 if (gifts.isEmpty) {
                   final hasFilter = ref.read(giftFilterProvider) != null;
-                  final hasSearch = ref.read(giftSearchProvider).isNotEmpty;
+                  final hasSearch =
+                      ref.read(giftSearchProvider).isNotEmpty;
 
                   if (hasFilter || hasSearch) {
                     return const EmptyState(message: '未找到匹配记录');
                   }
                   return EmptyState(
                     message: '还没有记录',
-                    actionLabel: '添加记录',
+                    actionLabel: '添加第一条记录',
                     onAction: () => _navigateToAdd(context),
                   );
                 }
                 return ListView.builder(
-                  padding: const EdgeInsets.only(top: 4, bottom: 80),
+                  padding: const EdgeInsets.only(top: 4, bottom: 88),
                   itemCount: gifts.length,
                   itemBuilder: (context, index) {
                     final gift = gifts[index];
@@ -78,8 +82,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   },
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('加载失败: $err')),
+              loading: () =>
+                  const Center(child: CircularProgressIndicator()),
+              error: (err, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTheme.spaceXl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.error_outline,
+                          size: 40, color: AppTheme.textTertiary),
+                      const SizedBox(height: AppTheme.spaceMd),
+                      Text('加载失败',
+                          style: const TextStyle(
+                              color: AppTheme.textSecondary)),
+                      const SizedBox(height: AppTheme.spaceSm),
+                      TextButton(
+                        onPressed: () =>
+                            ref.invalidate(giftListProvider),
+                        child: const Text('重试'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -119,20 +145,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
+              final messenger = ScaffoldMessenger.of(context);
               try {
                 final repo = ref.read(giftRepositoryProvider);
                 await repo.delete(gift.id!);
                 ref.invalidate(giftListProvider);
                 ref.invalidate(statisticsProvider);
               } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('删除失败: $e')),
-                  );
-                }
+                messenger.showSnackBar(
+                  SnackBar(content: Text('删除失败: $e')),
+                );
               }
             },
-            child: const Text('删除', style: TextStyle(color: Colors.red)),
+            child: const Text('删除',
+                style: TextStyle(color: AppTheme.sentColor)),
           ),
         ],
       ),

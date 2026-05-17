@@ -7,6 +7,7 @@ import 'package:renqing_app/providers/repository_provider.dart';
 import 'package:renqing_app/providers/occasion_provider.dart';
 import 'package:renqing_app/services/export_service.dart';
 import 'package:renqing_app/constants/occasions.dart';
+import 'package:renqing_app/constants/app_theme.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -20,19 +21,23 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         children: [
           const _SectionHeader(title: '事由预设'),
-          ...occasions.map((o) => ListTile(
-                title: Text(o),
-                trailing: defaultOccasions.contains(o)
-                    ? const Icon(Icons.lock_outline, size: 18, color: Colors.grey)
-                    : IconButton(
-                        icon: const Icon(Icons.remove_circle_outline, color: Colors.red, size: 20),
-                        onPressed: () {
-                          ref.read(occasionConfigProvider.notifier).remove(o);
-                        },
-                      ),
-              )),
+          ...occasions.map(
+            (o) => ListTile(
+              title: Text(o, style: const TextStyle(fontSize: 16)),
+              trailing: defaultOccasions.contains(o)
+                  ? const Icon(Icons.lock_outline,
+                      size: 18, color: AppTheme.textTertiary)
+                  : IconButton(
+                      icon: const Icon(Icons.remove_circle_outline,
+                          color: AppTheme.sentColor, size: 22),
+                      onPressed: () {
+                        ref.read(occasionConfigProvider.notifier).remove(o);
+                      },
+                    ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceMd),
             child: OutlinedButton.icon(
               onPressed: () => _showAddOccasionDialog(context, ref),
               icon: const Icon(Icons.add, size: 18),
@@ -40,28 +45,31 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
 
-          const Divider(height: 32),
+          const Divider(height: AppTheme.spaceXl),
 
           const _SectionHeader(title: '数据管理'),
           ListTile(
             leading: const Icon(Icons.download_outlined),
             title: const Text('导出 CSV'),
-            subtitle: const Text('导出为 CSV 文件'),
+            subtitle: const Text('导出为 CSV 文件',
+                style: TextStyle(fontSize: 13)),
             onTap: () => _export(context, ref, ExportFormat.csv),
           ),
           ListTile(
             leading: const Icon(Icons.code_outlined),
             title: const Text('导出 JSON'),
-            subtitle: const Text('导出为 JSON 文件'),
+            subtitle: const Text('导出为 JSON 文件',
+                style: TextStyle(fontSize: 13)),
             onTap: () => _export(context, ref, ExportFormat.json),
           ),
 
-          const Divider(height: 32),
+          const Divider(height: AppTheme.spaceXl),
 
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('关于'),
-            subtitle: const Text('人情往来 v1.0.0'),
+            subtitle: const Text('礼尚往来 v1.0.0',
+                style: TextStyle(fontSize: 13)),
           ),
         ],
       ),
@@ -128,8 +136,8 @@ class SettingsScreen extends ConsumerWidget {
 
       await Share.shareXFiles(
         [XFile(file.path)],
-        subject: '人情往来数据导出',
-        text: '人情往来记录',
+        subject: '礼尚往来数据导出',
+        text: '礼尚往来记录',
       );
     } catch (e) {
       if (context.mounted) {
@@ -153,10 +161,10 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Text(
         title,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade500,
+          color: AppTheme.textSecondary,
         ),
       ),
     );

@@ -8,10 +8,11 @@ final statisticsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final gifts = await repo.getAll();
   final yearly = await repo.getYearlyTotals();
   final byPerson = await repo.getTotalsByPerson();
-  final byOccasion = await repo.getTotalsByOccasion();
+  final occasionSplit = await repo.getTotalsByOccasionSplit();
 
   double totalSent = 0;
   double totalReceived = 0;
+
   for (final gift in gifts) {
     if (gift.direction == GiftDirection.sent) {
       totalSent += gift.amount;
@@ -26,6 +27,7 @@ final statisticsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
     'totalCount': gifts.length,
     'yearly': yearly,
     'byPerson': byPerson,
-    'byOccasion': byOccasion,
+    'occasionSent': occasionSplit['sent']!,
+    'occasionReceived': occasionSplit['received']!,
   };
 });

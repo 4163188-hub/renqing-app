@@ -34,8 +34,9 @@ void main() {
     final byPerson = stats['byPerson'] as List<Map<String, dynamic>>;
     expect(byPerson.length, 2);
 
-    final byOccasion = stats['byOccasion'] as List<Map<String, dynamic>>;
-    expect(byOccasion.length, 3);
+    final occasionSent = stats['occasionSent'] as Map<String, double>;
+    final occasionReceived = stats['occasionReceived'] as Map<String, double>;
+    expect(occasionSent.length + occasionReceived.length, 3);
 
     container.dispose();
   });

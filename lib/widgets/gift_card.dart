@@ -17,15 +17,19 @@ class GiftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSent = gift.direction == GiftDirection.sent;
-    final color = isSent ? AppTheme.sentColor : AppTheme.receivedColor;
+    final amountColor = isSent ? AppTheme.sentColor : AppTheme.receivedColor;
+    final badgeBg = isSent ? AppTheme.sentBg : AppTheme.receivedBg;
 
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spaceMd,
+            vertical: 14,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -37,52 +41,60 @@ class GiftCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
+                        color: AppTheme.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Text(
                           gift.occasion,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
-                            color: Colors.grey.shade600,
+                            color: AppTheme.textSecondary,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppTheme.spaceSm),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
+                            horizontal: 8,
+                            vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.1),
+                            color: badgeBg,
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            isSent ? '送出' : '收到',
-                            style: TextStyle(fontSize: 11, color: color),
+                            isSent ? '随礼' : '敬收',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: isSent
+                                  ? AppTheme.sentColor
+                                  : AppTheme.textSecondary,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
-                      '${gift.date.year}-${gift.date.month.toString().padLeft(2, '0')}-${gift.date.day.toString().padLeft(2, '0')}',
-                      style: TextStyle(
+                      _formatDate(gift.date),
+                      style: const TextStyle(
                         fontSize: 12,
-                        color: Colors.grey.shade500,
+                        color: AppTheme.textTertiary,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: AppTheme.spaceSm),
               Text(
                 '¥${gift.amount.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
-                  color: color,
+                  color: amountColor,
                 ),
               ),
             ],
@@ -90,5 +102,9 @@ class GiftCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatDate(DateTime d) {
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   }
 }

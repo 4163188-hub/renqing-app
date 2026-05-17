@@ -18,6 +18,6 @@ void main() {
     expect(find.text('张三'), findsOneWidget);
     expect(find.text('¥500.00'), findsOneWidget);
     expect(find.text('婚礼'), findsOneWidget);
-    expect(find.text('送出'), findsOneWidget);
+    expect(find.text('随礼'), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:renqing_app/constants/app_theme.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -18,23 +19,35 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppTheme.spaceXl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: Colors.grey.shade300),
-            const SizedBox(height: 20),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppTheme.background,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                icon,
+                size: 32,
+                color: AppTheme.textTertiary,
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
             Text(
               message,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
-                color: Colors.grey.shade400,
-                height: 1.4,
+                color: AppTheme.textSecondary,
+                height: 1.5,
               ),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: AppTheme.spaceLg),
               FilledButton.tonalIcon(
                 onPressed: onAction,
                 icon: const Icon(Icons.add, size: 18),

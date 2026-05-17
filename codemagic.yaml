@@ -1,0 +1,77 @@
+# Codemagic 构建配置 — 礼尚往来 APP
+# 文档: https://docs.codemagic.io/flutter/overview/
+
+workflows:
+
+  # ============================================================
+  # 开发构建：生成 Android APK + iOS 开发包
+  # 触发：推送到任意分支时自动构建
+  # ============================================================
+  dev-build:
+    name: 开发构建 (Android + iOS)
+    instance_type: mac_mini_m2          # iOS 构建必须 macOS，M2 是最低规格够用
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push                           # 每次 git push 自动触发
+      cancel_previous_builds: true       # 新 push 时取消旧构建，节省配额
+    scripts:
+      - name: 安装依赖
+        script: flutter pub get
+      - name: 运行测试
+        script: flutter test
+        ignore_failure: true             # 测试失败不阻塞构建（开发阶段）
+      - name: 静态分析
+        script: flutter analyze
+      - name: 构建 Android APK (debug)
+        script: flutter build apk --debug
+      - name: 构建 iOS (debug, 免签名)
+        script: |
+          flutter build ios --debug --no-codesign
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
+      - build/ios/iphoneos/Runner.app
+    # 构建结果在 Codemagic 页面上可直接下载，有效期 30 天
+
+  # ============================================================
+  # 正式构建：生成签名的 Android APK + iOS TestFlight / App Store
+  # 触发：仅推送 tag 时构建（如 v1.0.0）
+  # ============================================================
+  release-build:
+    name: 正式构建 (签名发布)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - tag                            # 仅 git tag 触发
+    scripts:
+      - name: 安装依赖
+        script: flutter pub get
+      - name: 运行测试
+        script: flutter test
+      - name: 静态分析
+        script: flutter analyze
+      - name: 构建 Android APK (release)
+        script: flutter build apk --release
+      - name: 构建 iOS (release)
+        script: |
+          flutter build ipa --export-options-plist ios/ExportOptions.plist
+    artifacts:
+      - build/app/outputs/flutter-apk/礼尚往来-release.apk
+      - build/ios/ipa/renqing_app.ipa
+    publishing:
+      # iOS 自动提交到 App Store Connect（TestFlight）
+      # 注意：需要先在 Codemagic 中添加 App Store Connect API Key
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_ID
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true

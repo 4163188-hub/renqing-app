@@ -85,28 +85,40 @@ class GiftRepository {
 
   Future<List<Map<String, dynamic>>> getTotalsByPerson() async {
     final db = await _db;
+    final sent = GiftDirection.sent.index;
+    final received = GiftDirection.received.index;
     return await db.rawQuery('''
       SELECT
         name,
-        SUM(CASE WHEN direction = ${GiftDirection.sent.index} THEN amount ELSE 0 END) as sent,
-        SUM(CASE WHEN direction = ${GiftDirection.received.index} THEN amount ELSE 0 END) as received,
-        SUM(CASE WHEN direction = ${GiftDirection.sent.index} THEN amount ELSE -amount END) as net
+        SUM(CASE WHEN direction = $sent THEN amount ELSE 0 END) as sent,
+        SUM(CASE WHEN direction = $received THEN amount ELSE 0 END) as received,
+        SUM(CASE WHEN direction = $received THEN amount ELSE 0 END) -
+        SUM(CASE WHEN direction = $sent THEN amount ELSE 0 END) as net
       FROM gifts
       GROUP BY name
       ORDER BY net DESC
     ''');
   }
 
-  Future<List<Map<String, dynamic>>> getTotalsByOccasion() async {
+  Future<Map<String, Map<String, double>>> getTotalsByOccasionSplit() async {
     final db = await _db;
-    return await db.rawQuery('''
-      SELECT
-        occasion,
-        SUM(amount) as total,
-        COUNT(*) as count
-      FROM gifts
+    final sent = GiftDirection.sent.index;
+    final received = GiftDirection.received.index;
+
+    final sentRows = await db.rawQuery('''
+      SELECT occasion, SUM(amount) as total
+      FROM gifts WHERE direction = $sent
       GROUP BY occasion
-      ORDER BY total DESC
     ''');
+    final receivedRows = await db.rawQuery('''
+      SELECT occasion, SUM(amount) as total
+      FROM gifts WHERE direction = $received
+      GROUP BY occasion
+    ''');
+
+    return {
+      'sent': {for (final r in sentRows) r['occasion'] as String: (r['total'] as num).toDouble()},
+      'received': {for (final r in receivedRows) r['occasion'] as String: (r['total'] as num).toDouble()},
+    };
   }
 }

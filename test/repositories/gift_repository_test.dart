@@ -48,16 +48,16 @@ void main() {
     });
 
     test('getAll with direction filter', () async {
-      await repo.insert(Gift(name: '送出的', amount: 100, direction: GiftDirection.sent, occasion: '生日', date: DateTime(2026, 1, 1)));
-      await repo.insert(Gift(name: '收到的', amount: 200, direction: GiftDirection.received, occasion: '婚礼', date: DateTime(2026, 2, 1)));
+      await repo.insert(Gift(name: '随礼的', amount: 100, direction: GiftDirection.sent, occasion: '生日', date: DateTime(2026, 1, 1)));
+      await repo.insert(Gift(name: '敬收的', amount: 200, direction: GiftDirection.received, occasion: '婚礼', date: DateTime(2026, 2, 1)));
 
       final sent = await repo.getAll(direction: GiftDirection.sent);
       expect(sent.length, 1);
-      expect(sent.first.name, '送出的');
+      expect(sent.first.name, '随礼的');
 
       final received = await repo.getAll(direction: GiftDirection.received);
       expect(received.length, 1);
-      expect(received.first.name, '收到的');
+      expect(received.first.name, '敬收的');
     });
 
     test('search should filter by name', () async {
@@ -116,28 +116,24 @@ void main() {
       final zhangsan = byPerson.firstWhere((p) => p['name'] == '张三');
       expect(zhangsan['sent'], 500);
       expect(zhangsan['received'], 300);
-      expect(zhangsan['net'], 200);
+      expect(zhangsan['net'], -200);
 
       final lisi = byPerson.firstWhere((p) => p['name'] == '李四');
       expect(lisi['sent'], 200);
       expect(lisi['received'], 0);
-      expect(lisi['net'], 200);
+      expect(lisi['net'], -200);
     });
 
-    test('getTotalByOccasion should return amount sum per occasion', () async {
+    test('getTotalsByOccasionSplit should return split sent/received per occasion', () async {
       await repo.insert(Gift(name: 'A', amount: 500, direction: GiftDirection.sent, occasion: '婚礼', date: DateTime(2026, 5, 1)));
       await repo.insert(Gift(name: 'B', amount: 300, direction: GiftDirection.sent, occasion: '生日', date: DateTime(2026, 5, 2)));
       await repo.insert(Gift(name: 'C', amount: 700, direction: GiftDirection.sent, occasion: '婚礼', date: DateTime(2026, 5, 3)));
 
-      final byOccasion = await repo.getTotalsByOccasion();
+      final split = await repo.getTotalsByOccasionSplit();
 
-      final wedding = byOccasion.firstWhere((o) => o['occasion'] == '婚礼');
-      expect(wedding['total'], 1200);
-      expect(wedding['count'], 2);
-
-      final birthday = byOccasion.firstWhere((o) => o['occasion'] == '生日');
-      expect(birthday['total'], 300);
-      expect(birthday['count'], 1);
+      expect(split['sent']!['婚礼'], 1200);
+      expect(split['sent']!['生日'], 300);
+      expect(split['received'], isEmpty);
     });
   });
 }
